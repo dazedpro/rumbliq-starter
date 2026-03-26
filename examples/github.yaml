@@ -1,0 +1,74 @@
+# GitHub API Monitoring Configuration
+# Monitors key GitHub REST API v3 endpoints for schema drift
+#
+# Prerequisites:
+#   - GitHub personal access token (fine-grained or classic)
+#   - Set GITHUB_TOKEN environment variable or use Rumbliq credential vault
+#
+# Docs: https://docs.github.com/en/rest
+
+monitors:
+  - name: "GitHub - Get Authenticated User"
+    url: "https://api.github.com/user"
+    method: GET
+    headers:
+      Authorization: "Bearer ${GITHUB_TOKEN}"
+      Accept: "application/vnd.github.v3+json"
+      User-Agent: "rumbliq-monitor"
+    interval: 300
+    alertOnDrift: true
+    severity: critical
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "GitHub - List User Repos"
+    url: "https://api.github.com/user/repos?per_page=1&sort=updated"
+    method: GET
+    headers:
+      Authorization: "Bearer ${GITHUB_TOKEN}"
+      Accept: "application/vnd.github.v3+json"
+      User-Agent: "rumbliq-monitor"
+    interval: 300
+    alertOnDrift: true
+    severity: critical
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "GitHub - List Issues"
+    url: "https://api.github.com/user/issues?per_page=1&state=open"
+    method: GET
+    headers:
+      Authorization: "Bearer ${GITHUB_TOKEN}"
+      Accept: "application/vnd.github.v3+json"
+      User-Agent: "rumbliq-monitor"
+    interval: 600
+    alertOnDrift: true
+    severity: warning
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "GitHub - List Pull Requests"
+    url: "https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/pulls?per_page=1&state=open"
+    method: GET
+    headers:
+      Authorization: "Bearer ${GITHUB_TOKEN}"
+      Accept: "application/vnd.github.v3+json"
+      User-Agent: "rumbliq-monitor"
+    interval: 600
+    alertOnDrift: true
+    severity: warning
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "GitHub - Get Organization"
+    url: "https://api.github.com/orgs/${GITHUB_ORG}"
+    method: GET
+    headers:
+      Authorization: "Bearer ${GITHUB_TOKEN}"
+      Accept: "application/vnd.github.v3+json"
+      User-Agent: "rumbliq-monitor"
+    interval: 900
+    alertOnDrift: true
+    severity: info
+    timeout: 10000
+    expectedStatus: 200

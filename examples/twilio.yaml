@@ -1,0 +1,65 @@
+# Twilio API Monitoring Configuration
+# Monitors key Twilio REST API endpoints for schema drift
+#
+# Prerequisites:
+#   - Twilio Account SID and Auth Token
+#   - Set TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN environment variables
+#     or use Rumbliq credential vault with basic auth
+#
+# Docs: https://www.twilio.com/docs/usage/api
+
+monitors:
+  - name: "Twilio - Get Account"
+    url: "https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID}.json"
+    method: GET
+    headers:
+      Authorization: "Basic ${TWILIO_BASIC_AUTH}"
+    interval: 300
+    alertOnDrift: true
+    severity: critical
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "Twilio - List Messages"
+    url: "https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID}/Messages.json?PageSize=1"
+    method: GET
+    headers:
+      Authorization: "Basic ${TWILIO_BASIC_AUTH}"
+    interval: 300
+    alertOnDrift: true
+    severity: critical
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "Twilio - List Calls"
+    url: "https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID}/Calls.json?PageSize=1"
+    method: GET
+    headers:
+      Authorization: "Basic ${TWILIO_BASIC_AUTH}"
+    interval: 600
+    alertOnDrift: true
+    severity: warning
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "Twilio - List Phone Numbers"
+    url: "https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID}/IncomingPhoneNumbers.json?PageSize=1"
+    method: GET
+    headers:
+      Authorization: "Basic ${TWILIO_BASIC_AUTH}"
+    interval: 900
+    alertOnDrift: true
+    severity: warning
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "Twilio - Usage Records"
+    url: "https://api.twilio.com/2010-04-01/Accounts/${TWILIO_ACCOUNT_SID}/Usage/Records.json?PageSize=1"
+    method: GET
+    headers:
+      Authorization: "Basic ${TWILIO_BASIC_AUTH}"
+    interval: 900
+    alertOnDrift: true
+    severity: info
+    timeout: 10000
+    expectedStatus: 200

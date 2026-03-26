@@ -1,0 +1,48 @@
+# Generic REST API Monitoring Configuration
+# Template for monitoring any REST API with Rumbliq
+#
+# How to use:
+#   1. Copy this file: cp rest-generic.yaml my-api.yaml
+#   2. Replace placeholder URLs with your actual API endpoints
+#   3. Configure authentication headers
+#   4. Adjust intervals and severity levels
+#   5. Import into Rumbliq or use as reference
+
+monitors:
+  # Health check — verify the API is responding with expected schema
+  - name: "My API - Health Check"
+    url: "https://api.example.com/health"
+    method: GET
+    headers:
+      Accept: "application/json"
+    interval: 60
+    alertOnDrift: true
+    severity: critical
+    timeout: 5000
+    expectedStatus: 200
+
+  # List endpoint — monitors collection response schema
+  - name: "My API - List Resources"
+    url: "https://api.example.com/v1/resources?limit=1"
+    method: GET
+    headers:
+      Authorization: "Bearer ${API_TOKEN}"
+      Accept: "application/json"
+    interval: 300
+    alertOnDrift: true
+    severity: warning
+    timeout: 10000
+    expectedStatus: 200
+
+  # Detail endpoint — monitors single resource response schema
+  - name: "My API - Get Resource"
+    url: "https://api.example.com/v1/resources/${RESOURCE_ID}"
+    method: GET
+    headers:
+      Authorization: "Bearer ${API_TOKEN}"
+      Accept: "application/json"
+    interval: 300
+    alertOnDrift: true
+    severity: warning
+    timeout: 10000
+    expectedStatus: 200

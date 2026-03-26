@@ -1,0 +1,65 @@
+# Slack Web API Monitoring Configuration
+# Monitors key Slack Web API endpoints for schema drift
+#
+# Prerequisites:
+#   - Slack Bot Token (xoxb-...) with appropriate scopes
+#   - Set SLACK_BOT_TOKEN environment variable or use Rumbliq credential vault
+#
+# Docs: https://api.slack.com/methods
+
+monitors:
+  - name: "Slack - Auth Test"
+    url: "https://slack.com/api/auth.test"
+    method: POST
+    headers:
+      Authorization: "Bearer ${SLACK_BOT_TOKEN}"
+      Content-Type: "application/json"
+    interval: 300
+    alertOnDrift: true
+    severity: critical
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "Slack - List Conversations"
+    url: "https://slack.com/api/conversations.list?limit=1"
+    method: GET
+    headers:
+      Authorization: "Bearer ${SLACK_BOT_TOKEN}"
+    interval: 300
+    alertOnDrift: true
+    severity: critical
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "Slack - List Users"
+    url: "https://slack.com/api/users.list?limit=1"
+    method: GET
+    headers:
+      Authorization: "Bearer ${SLACK_BOT_TOKEN}"
+    interval: 600
+    alertOnDrift: true
+    severity: warning
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "Slack - Get Conversation Info"
+    url: "https://slack.com/api/conversations.info?channel=${SLACK_CHANNEL_ID}"
+    method: GET
+    headers:
+      Authorization: "Bearer ${SLACK_BOT_TOKEN}"
+    interval: 600
+    alertOnDrift: true
+    severity: warning
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "Slack - Team Info"
+    url: "https://slack.com/api/team.info"
+    method: GET
+    headers:
+      Authorization: "Bearer ${SLACK_BOT_TOKEN}"
+    interval: 900
+    alertOnDrift: true
+    severity: info
+    timeout: 10000
+    expectedStatus: 200

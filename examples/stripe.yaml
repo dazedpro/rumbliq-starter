@@ -1,0 +1,75 @@
+# Stripe API Monitoring Configuration
+# Monitors key Stripe endpoints for schema drift
+#
+# Prerequisites:
+#   - Stripe API key (test mode recommended for monitoring)
+#   - Set STRIPE_SECRET_KEY environment variable or use Rumbliq credential vault
+#
+# Docs: https://stripe.com/docs/api
+
+monitors:
+  - name: "Stripe - List Customers"
+    url: "https://api.stripe.com/v1/customers?limit=1"
+    method: GET
+    headers:
+      Authorization: "Bearer ${STRIPE_SECRET_KEY}"
+    interval: 300
+    alertOnDrift: true
+    severity: critical
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "Stripe - List Payment Intents"
+    url: "https://api.stripe.com/v1/payment_intents?limit=1"
+    method: GET
+    headers:
+      Authorization: "Bearer ${STRIPE_SECRET_KEY}"
+    interval: 300
+    alertOnDrift: true
+    severity: critical
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "Stripe - List Subscriptions"
+    url: "https://api.stripe.com/v1/subscriptions?limit=1"
+    method: GET
+    headers:
+      Authorization: "Bearer ${STRIPE_SECRET_KEY}"
+    interval: 600
+    alertOnDrift: true
+    severity: warning
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "Stripe - List Invoices"
+    url: "https://api.stripe.com/v1/invoices?limit=1"
+    method: GET
+    headers:
+      Authorization: "Bearer ${STRIPE_SECRET_KEY}"
+    interval: 600
+    alertOnDrift: true
+    severity: warning
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "Stripe - List Products"
+    url: "https://api.stripe.com/v1/products?limit=1"
+    method: GET
+    headers:
+      Authorization: "Bearer ${STRIPE_SECRET_KEY}"
+    interval: 900
+    alertOnDrift: true
+    severity: info
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "Stripe - List Prices"
+    url: "https://api.stripe.com/v1/prices?limit=1"
+    method: GET
+    headers:
+      Authorization: "Bearer ${STRIPE_SECRET_KEY}"
+    interval: 900
+    alertOnDrift: true
+    severity: info
+    timeout: 10000
+    expectedStatus: 200
