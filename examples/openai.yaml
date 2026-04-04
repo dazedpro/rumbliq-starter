@@ -1,0 +1,69 @@
+# OpenAI API Monitoring Configuration
+# Monitors key OpenAI API endpoints for schema drift
+#
+# Prerequisites:
+#   - OpenAI API key
+#   - Set OPENAI_API_KEY environment variable or use Rumbliq credential vault
+#
+# Docs: https://platform.openai.com/docs/api-reference
+
+monitors:
+  - name: "OpenAI - List Models"
+    url: "https://api.openai.com/v1/models"
+    method: GET
+    headers:
+      Authorization: "Bearer ${OPENAI_API_KEY}"
+    interval: 300
+    alertOnDrift: true
+    severity: critical
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "OpenAI - Get Model"
+    url: "https://api.openai.com/v1/models/gpt-4o"
+    method: GET
+    headers:
+      Authorization: "Bearer ${OPENAI_API_KEY}"
+    interval: 600
+    alertOnDrift: true
+    severity: warning
+    timeout: 10000
+    expectedStatus: 200
+
+  - name: "OpenAI - Chat Completions"
+    url: "https://api.openai.com/v1/chat/completions"
+    method: POST
+    headers:
+      Authorization: "Bearer ${OPENAI_API_KEY}"
+      Content-Type: "application/json"
+    body: '{"model": "gpt-4o-mini", "messages": [{"role": "user", "content": "ping"}], "max_tokens": 1}'
+    interval: 600
+    alertOnDrift: true
+    severity: critical
+    timeout: 30000
+    expectedStatus: 200
+
+  - name: "OpenAI - Embeddings"
+    url: "https://api.openai.com/v1/embeddings"
+    method: POST
+    headers:
+      Authorization: "Bearer ${OPENAI_API_KEY}"
+      Content-Type: "application/json"
+    body: '{"model": "text-embedding-3-small", "input": "test"}'
+    interval: 900
+    alertOnDrift: true
+    severity: warning
+    timeout: 15000
+    expectedStatus: 200
+
+  - name: "OpenAI - List Assistants"
+    url: "https://api.openai.com/v1/assistants?limit=1"
+    method: GET
+    headers:
+      Authorization: "Bearer ${OPENAI_API_KEY}"
+      OpenAI-Beta: "assistants=v2"
+    interval: 900
+    alertOnDrift: true
+    severity: info
+    timeout: 10000
+    expectedStatus: 200

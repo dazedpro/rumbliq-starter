@@ -1,0 +1,112 @@
+name: Scheduled API Checks
+
+on:
+  schedule:
+    # Run every 6 hours
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      config:
+        description: "Path to a specific YAML config (leave blank for all)"
+        required: false
+        type: string
+
+env:
+  RUMBLIQ_API_KEY: ${{ secrets.RUMBLIQ_API_KEY }}
+  RUMBLIQ_API_BASE: "https://rumbliq.com/api/v1"
+
+jobs:
+  check-apis:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - examples/stripe.yaml
+          - examples/github.yaml
+          - examples/twilio.yaml
+          - examples/slack.yaml
+          - examples/openai.yaml
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Skip if specific config requested
+        if: inputs.config != '' && inputs.config != matrix.config
+        run: echo "Skipping ${{ matrix.config }} (only running ${{ inputs.config }})" && exit 0
+
+      - name: Install yq
+        run: |
+          sudo wget -qO /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
+          sudo chmod +x /usr/local/bin/yq
+
+      - name: Run API schema checks
+        run: |
+          CONFIG="${{ matrix.config }}"
+          echo "## Checking monitors from $CONFIG"
+          echo ""
+
+          MONITOR_COUNT=$(yq '.monitors | length' "$CONFIG")
+          PASSED=0
+          FAILED=0
+
+          for i in $(seq 0 $(( MONITOR_COUNT - 1 ))); do
+            NAME=$(yq ".monitors[$i].name" "$CONFIG")
+            URL=$(yq ".monitors[$i].url" "$CONFIG")
+            METHOD=$(yq ".monitors[$i].method // \"GET\"" "$CONFIG")
+            TIMEOUT=$(yq ".monitors[$i].timeout // 30000" "$CONFIG")
+            EXPECTED_STATUS=$(yq ".monitors[$i].expectedStatus // 200" "$CONFIG")
+            TIMEOUT_SECS=$(( TIMEOUT / 1000 ))
+
+            echo "  Checking: $NAME"
+
+            # Build curl args
+            CURL_ARGS=(-s -o /dev/null -w "%{http_code}" --max-time "$TIMEOUT_SECS" -X "$METHOD")
+
+            # Add headers
+            HEADER_COUNT=$(yq ".monitors[$i].headers | length // 0" "$CONFIG")
+            if [ "$HEADER_COUNT" -gt 0 ]; then
+              for key in $(yq ".monitors[$i].headers | keys | .[]" "$CONFIG"); do
+                VAL=$(yq ".monitors[$i].headers.$key" "$CONFIG")
+                # Substitute env vars in header values
+                VAL=$(echo "$VAL" | envsubst)
+                CURL_ARGS+=(-H "$key: $VAL")
+              done
+            fi
+
+            # Add body if present
+            BODY=$(yq ".monitors[$i].body // \"\"" "$CONFIG")
+            if [ -n "$BODY" ] && [ "$BODY" != "null" ]; then
+              BODY=$(echo "$BODY" | envsubst)
+              CURL_ARGS+=(-d "$BODY")
+            fi
+
+            # Substitute env vars in URL
+            RESOLVED_URL=$(echo "$URL" | envsubst)
+
+            # Make the request
+            HTTP_CODE=$(curl "${CURL_ARGS[@]}" "$RESOLVED_URL" 2>/dev/null || echo "000")
+
+            if [ "$HTTP_CODE" = "$EXPECTED_STATUS" ]; then
+              echo "    -> PASS (HTTP $HTTP_CODE)"
+              PASSED=$((PASSED + 1))
+            else
+              echo "    -> FAIL (HTTP $HTTP_CODE, expected $EXPECTED_STATUS)"
+              FAILED=$((FAILED + 1))
+            fi
+          done
+
+          echo ""
+          echo "Results: $PASSED passed, $FAILED failed out of $MONITOR_COUNT monitors"
+
+          if [ "$FAILED" -gt 0 ]; then
+            echo "::warning::$FAILED monitor(s) failed in $CONFIG"
+          fi
+
+      - name: Report to Rumbliq
+        if: env.RUMBLIQ_API_KEY != ''
+        continue-on-error: true
+        run: |
+          curl -s -X POST "${RUMBLIQ_API_BASE}/webhooks/github-action" \
+            -H "Authorization: Bearer ${RUMBLIQ_API_KEY}" \
+            -H "Content-Type: application/json" \
+            -d "{\"config\": \"${{ matrix.config }}\", \"status\": \"${{ job.status }}\", \"run_url\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}"

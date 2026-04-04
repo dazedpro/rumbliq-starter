@@ -41,6 +41,7 @@ See [docs/openapi-monitoring.md](docs/openapi-monitoring.md) for setting up moni
 | [github.yaml](examples/github.yaml) | GitHub | 5 | Repos, users, issues, pulls, organizations |
 | [twilio.yaml](examples/twilio.yaml) | Twilio | 5 | Messages, calls, accounts, phone numbers, usage |
 | [slack.yaml](examples/slack.yaml) | Slack | 5 | Conversations, users, channels, team info, auth test |
+| [openai.yaml](examples/openai.yaml) | OpenAI | 5 | Models, chat completions, embeddings, assistants |
 | [rest-generic.yaml](examples/rest-generic.yaml) | Generic REST | 3 | Template for any REST API |
 
 ## Config Format
@@ -80,6 +81,17 @@ monitors:
 2. **Create monitors** — use the dashboard or import from these configs
 3. **Add credentials** — store API keys securely in the [credential vault](https://rumbliq.com/credentials?utm_source=github&utm_medium=repo&utm_campaign=devacq-w1)
 4. **Get alerts** — receive Slack, email, or webhook notifications when schemas drift
+
+## Automated Checks with GitHub Actions
+
+This repo includes a GitHub Actions workflow (`.github/workflows/check-apis.yml`) that runs API schema checks on a schedule.
+
+**Setup:**
+
+1. Fork this repo
+2. Add your API keys as [repository secrets](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions) (e.g. `STRIPE_SECRET_KEY`, `OPENAI_API_KEY`)
+3. Optionally add `RUMBLIQ_API_KEY` to report results back to your Rumbliq dashboard
+4. The workflow runs every 6 hours by default, or on-demand via `workflow_dispatch`
 
 ## Docs
 
